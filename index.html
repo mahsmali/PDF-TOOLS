@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF to Excel & Word · FS LabsCo</title>
+<meta name="description" content="Free PDF to Excel and Word converter for drawings, schedules, scans and documents. Runs in your browser.">
+<meta name="theme-color" content="#4b1fd1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{color-scheme:light;--bg:#f5f3ff;--paper:#fff;--ink:#1b1640;--mute:#5d5a7a;--hair:#e4e0f5;--rule:#d6d0f0;
+--violet:#4b1fd1;--pink:#e2266f;--orange:#ff8a00;--teal:#0bb3a3;--green:#169b55;--blue:#2563eb;--purple:#7c3aed;--hl:#ffe866;--bad:#d92d20;--ok:#169b55;
+--grad:linear-gradient(120deg,#4b1fd1 0%,#9b1fd1 35%,#e2266f 70%,#ff8a00 100%)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+h1,h2,.btn,.lbl,.card b{font-family:"Segoe UI",Roboto,Arial,sans-serif}
+/* header */
+.hero{background:var(--grad);color:#fff;padding:22px max(4vw,16px) 120px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -10% -60px -10%;height:140px;background:var(--bg);border-radius:50% 50% 0 0/100% 100% 0 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;max-width:1100px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:#fff;text-decoration:none}
+.logo i{width:34px;height:34px;border-radius:9px;background:#fff;display:grid;place-items:center;color:var(--violet);font-style:normal;font-weight:800;font-size:15px}
+.brand{color:#fff;font-size:14px;font-weight:600;text-decoration:none;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);padding:7px 12px;border-radius:999px}
+.brand:hover{background:rgba(255,255,255,.3)}
+.install{background:#fff;color:var(--violet);border:0;font-weight:700;border-radius:999px;padding:8px 16px;cursor:pointer;font-size:14px}
+.hero-in{max-width:1100px;margin:34px auto 0}
+.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.04;margin:0 0 10px;font-weight:800;letter-spacing:-.5px;text-wrap:balance}
+.hero p{margin:0;max-width:60ch;font-size:18px;opacity:.95}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.chips span{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}
+.wrap{max-width:1100px;margin:-96px auto 0;padding:0 max(4vw,14px) 110px;position:relative;z-index:1}
+/* main panel */
+.sheet{background:var(--paper);border-radius:20px;box-shadow:0 18px 50px rgba(75,31,209,.18);overflow:hidden}
+.steps{display:flex;gap:0;border-bottom:1px solid var(--hair)}
+.steps div{flex:1;padding:12px 16px;font-size:14px;color:var(--mute);display:flex;gap:8px;align-items:center}
+.steps b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;flex:none}
+.steps div:nth-child(1) b{background:var(--violet)}.steps div:nth-child(2) b{background:var(--pink)}.steps div:nth-child(3) b{background:var(--orange)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:18px}
+.card{border:2px solid var(--hair);border-radius:14px;padding:14px 16px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;transition:border-color .15s,transform .15s,box-shadow .15s;background:#fff}
+.card input{position:absolute;opacity:0;pointer-events:none}
+.card .ic{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;flex:none}
+.card b{display:block;font-size:17px}.card small{color:var(--mute);font-size:14px;line-height:1.35;display:block}
+.card.x .ic{background:var(--green)}.card.w .ic{background:var(--blue)}.card.xw .ic{background:linear-gradient(135deg,var(--green),var(--blue))}
+.card:has(input:checked){transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.08)}
+.card.x:has(input:checked){border-color:var(--green);background:#effaf3}.card.w:has(input:checked){border-color:var(--blue);background:#eff4ff}.card.xw:has(input:checked){border-color:var(--purple);background:#f5efff}
+.card:has(input:focus-visible){outline:3px solid var(--violet);outline-offset:2px}
+.drop{margin:0 18px 18px;border:3px dashed #c9bdf5;border-radius:16px;padding:34px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;cursor:pointer;background:linear-gradient(180deg,#faf8ff,#f3efff);transition:background .15s,border-color .15s}
+.drop.over{border-color:var(--pink);background:#fff0f6}
+.drop .big{width:64px;height:64px;border-radius:18px;background:var(--grad);display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;box-shadow:0 8px 20px rgba(226,38,111,.3)}
+.drop strong{font-size:26px;line-height:1.1}
+.drop p{margin:0;color:var(--mute)}
+.btn{font-size:16px;font-weight:700;min-height:44px;padding:0 20px;border:0;background:var(--violet);color:#fff;cursor:pointer;border-radius:12px;transition:filter .15s}
+.btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--hair)}
+.btn.sm{min-height:36px;font-size:14px;padding:0 14px;border-radius:10px}
+.btn.xl{background:var(--green)}.btn.wd{background:var(--blue)}
+.btn:focus-visible,td:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--hair);font-size:14px;color:var(--mute);background:#fcfbff}
+.key{display:inline-block;width:14px;height:14px;background:var(--hl);vertical-align:-2px;border-radius:3px;border:1px solid #e8d24a}
+.notice{margin:18px 0 0;padding:12px 16px;border-radius:12px;background:#fff1f0;border:1px solid #ffc9c4;color:#8a1c12}
+#flash{background:#eef4ff;border-color:#c6d8ff;color:#123a8a}
+h2.sec{font-size:22px;margin:34px 0 8px;display:flex;align-items:center;gap:10px}
+h2.sec::before{content:"";width:8px;height:22px;border-radius:4px;background:var(--grad)}
+/* queue */
+.row{background:var(--paper);border-radius:14px;margin:10px 0;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;box-shadow:0 4px 14px rgba(75,31,209,.07);border-left:6px solid var(--violet)}
+.row .nm{font-weight:700;overflow-wrap:anywhere}
+.row .st{font-size:14px;color:var(--mute);font-weight:600}
+.row .st.err{color:var(--bad)}.row .st.done{color:var(--ok)}
+.row:has(.st.done){border-left-color:var(--green)}.row:has(.st.err){border-left-color:var(--bad)}
+.bar{grid-column:1/-1;height:8px;background:#ece8fb;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--grad);border-radius:99px;transition:width .3s}
+.pk{grid-column:1/-1;font-size:14px;color:var(--mute);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* results */
+.res{margin:22px 0 0;background:var(--paper);border-radius:16px;padding:16px;box-shadow:0 4px 14px rgba(75,31,209,.07)}
+.rh{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.res h2{font-size:21px;margin:0;color:var(--violet)}
+.meta{color:var(--mute);font-size:14px;margin:2px 0 12px}
+.tw{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px;align-items:start}
+.thumb{border:1px solid var(--hair);border-radius:10px;padding:6px;background:#fff}.thumb canvas{width:100%;height:auto;display:block}
+.scroll{overflow:auto;max-height:520px;border:1px solid var(--hair);border-radius:10px}
+table{border-collapse:collapse;font-size:14px;white-space:nowrap}
+th,td{border:1px solid var(--hair);padding:5px 8px;text-align:left;vertical-align:top}
+th{position:sticky;top:0;background:#1f3864;color:#fff;font-weight:600;z-index:1;white-space:normal;min-width:70px}
+th.grp{background:#d9e1f2;color:var(--ink);text-align:center;position:static}
+tbody tr:nth-child(even) td{background:#f7f5ff}
+td.chk,tbody tr td.chk{background:var(--hl)}td:focus{background:#eef4ff!important}
+td.no,th.no{color:var(--mute);text-align:right;min-width:0}th.no{color:#fff}
+/* download bar */
+.dl{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-top:3px solid transparent;border-image:var(--grad) 1;padding:12px max(4vw,14px);display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between;box-shadow:0 -8px 24px rgba(75,31,209,.12)}
+.dl[hidden]{display:none}#dlsum{font-weight:600}
+/* how it works */
+.how{margin:40px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.how div{background:var(--paper);border-radius:14px;padding:16px;border-top:5px solid var(--violet);font-size:15px;color:var(--mute)}
+.how div:nth-child(2){border-top-color:var(--pink)}.how div:nth-child(3){border-top-color:var(--orange)}
+.how b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+footer{text-align:center;color:var(--mute);font-size:14px;margin-top:36px}footer a{color:var(--violet);font-weight:700;text-decoration:none}
+/* picker */
+.pick{position:fixed;inset:0;z-index:20;background:rgba(27,22,64,.6);display:grid;place-items:center;padding:16px}.pick[hidden]{display:none}
+.pbox{background:var(--paper);border-radius:16px;overflow:hidden;width:min(1100px,100%);height:calc(100vh - 32px);display:flex;flex-direction:column}
+.ptop{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;background:var(--grad);color:#fff}.ptop b{margin-right:auto}
+.pview{overflow:auto;position:relative;flex:1;min-height:0;background:#8b88a8}.pview canvas{display:block;cursor:crosshair;max-width:none}
+.psel{position:absolute;border:3px solid var(--pink);background:rgba(226,38,111,.15);pointer-events:none;border-radius:4px}
+.pfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-top:1px solid var(--hair)}.pfoot span{margin-right:auto;font-size:14px;color:var(--mute)}
+select{font:16px "Segoe UI",Arial,sans-serif}
+@media(max-width:760px){.cards{grid-template-columns:1fr}.steps{flex-direction:column}.tw{grid-template-columns:1fr}.thumb{max-width:220px}.how{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="top">
+    <a class="logo" href="./"><i>FS</i> PDF Tools</a>
+    <span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button class="install" id="install" type="button" hidden>Install app</button>
+      <a class="brand" href="https://fslabsco.com/" target="_blank" rel="noopener">fslabsco.com - Sitheek A HAMEED</a>
+    </span>
+  </div>
+  <div class="hero-in">
+    <h1>PDF to Excel &amp; Word</h1>
+    <p>Turn drawings, schedules, scans and documents into Excel or Word, page by page in the same order.</p>
+    <div class="chips"><span>Free</span><span>No upload: stays on your computer</span><span>Works offline once loaded</span><span>Many PDFs at once</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="sheet">
+    <div class="steps"><div><b>1</b> Choose what to make</div><div><b>2</b> Drop your PDFs</div><div><b>3</b> Check, then download</div></div>
+    <div class="cards" role="radiogroup" aria-label="What to make">
+      <label class="card x"><input type="radio" name="mk" value="x" checked><span class="ic">XLS</span><span><b>Excel</b><small>Schedules and tables. One sheet per page.</small></span></label>
+      <label class="card w"><input type="radio" name="mk" value="w"><span class="ic">DOC</span><span><b>Word</b><small>The whole document, with tables in place.</small></span></label>
+      <label class="card xw"><input type="radio" name="mk" value="xw"><span class="ic">+</span><span><b>Both</b><small>Excel and Word from the same PDFs.</small></span></label>
+    </div>
+    <input type="hidden" id="mode" value="x">
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose PDF files">
+      <span class="big">PDF</span>
+      <strong>Drop PDFs here</strong>
+      <p>Or click to choose them. Add as many as you like; every page is checked for schedules.</p>
+      <button class="btn" type="button">Choose PDF files</button>
+      <input type="file" id="file" accept="application/pdf,.pdf" multiple hidden>
+    </div>
+    <div class="legend"><span><span class="key"></span> Yellow cells: the reader wasn't sure. Click to fix them before downloading.</span><span>Missed a table? Use <b>Pick a missed table</b> under the file.</span></div>
+  </div>
+  <div class="notice" id="libs" hidden>The reading tools couldn't load. Refresh the page, or open it again in Chrome or Edge.</div>
+  <div class="notice" id="flash" hidden></div>
+
+  <h2 class="sec" id="qh" hidden>Your files</h2>
+  <div id="queue"></div>
+  <h2 class="sec" id="rhd" hidden>Schedules found</h2>
+  <div id="results"></div>
+
+  <div class="how">
+    <div><b>Finds every schedule</b>Each page is turned the right way up and every table on it is found, with its title and headings.</div>
+    <div><b>Reads every cell</b>Cells are enlarged and read with free text recognition. PDFs with real text are copied exactly.</div>
+    <div><b>Keeps the order</b>Excel gets an Index and one sheet per page; Word gets one page per PDF page.</div>
+  </div>
+  <footer>Made by <a href="https://fslabsco.com/" target="_blank" rel="noopener">fslabsco.com - Sitheek A HAMEED</a>. Always check quantities and sizes against the drawing before pricing.</footer>
+</div>
+<div class="pick" id="pick" hidden role="dialog" aria-label="Pick a missed table">
+  <div class="pbox">
+    <div class="ptop"><b id="pkTitle"></b>
+      <button class="btn ghost sm" id="pkPrev" type="button">‹ Page</button><span id="pkPage"></span><button class="btn ghost sm" id="pkNext" type="button">Page ›</button>
+      <button class="btn ghost sm" id="pkZoom" type="button">Zoom in</button></div>
+    <div class="pview" id="pkView"><canvas id="pkCanvas"></canvas><div class="psel" id="pkSel" hidden></div></div>
+    <div class="pfoot"><span id="pkMsg">Drag a box around the whole table, including its headings.</span>
+      <button class="btn ghost" id="pkClose" type="button">Close</button><button class="btn" id="pkRead" type="button" disabled>Read this table</button></div>
+  </div>
+</div>
+<div class="dl" id="dlbar" hidden><span id="dlsum"></span>
+  <span style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="clear" type="button">Start over</button><button class="btn xl" id="dl" type="button">Download Excel</button><button class="btn wd" id="dlw" type="button">Download Word</button></span></div>
+
+<script src="lib/pdf.min.js"></script>
+<script src="lib/pdf.worker.min.js"></script>
+<script src="lib/exceljs.min.js"></script>
+<script src="lib/tesseract.min.js"></script>
+<script src="lib/docx.umd.js"></script>
+<script>
+{
+const here = p => new URL(p, location.href).href;
+const OCR_PATHS = { workerPath: here("lib/worker.min.js"), corePath: here("lib/"), langPath: here("lib/lang") };
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const tables = [], jobs = [], pages = [];   // pages: one entry per PDF page, in order
+let busy = false, sched = null;
+document.querySelectorAll('input[name="mk"]').forEach(r => r.addEventListener("change", () => { $("#mode").value = r.value; }));
+if (!window.pdfjsLib || !window.Tesseract || !window.ExcelJS || !window.docx) $("#libs").hidden = false;
+
+/* ---------- intake ---------- */
+const drop = $("#drop"), inp = $("#file");
+drop.addEventListener("click", e => { if (e.target !== inp) inp.click(); });
+drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); inp.click(); } });
+inp.addEventListener("change", () => { add([...inp.files]); inp.value = ""; });
+["dragenter","dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => add([...e.dataTransfer.files]));
+function add(fs) {
+  for (const f of fs.filter(f => /\.pdf$/i.test(f.name) || f.type === "application/pdf")) {
+    if (jobs.some(j => j.f.name === f.name && j.f.size === f.size)) { flash(`"${f.name}" is already in the list, so it was skipped.`); continue; }
+    const el = document.createElement("div"); el.className = "row";
+    el.innerHTML = `<div class="nm"></div><div class="st">Waiting</div><div class="bar"><i></i></div><div class="pk" hidden><button class="btn ghost sm" type="button">Pick a missed table</button> <span>Draw a box around any table the app didn't find.</span></div>`;
+    el.querySelector(".nm").textContent = f.name; $("#queue").append(el); $("#qh").hidden = false; jobs.push({ f, el, idx: jobs.length, mode: $("#mode").value });
+  }
+  run();
+}
+const flash = t => { const n = $("#flash"); n.textContent = t; n.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => n.hidden = true, 6000); };
+const setSt = (j, t, cls = "", p) => { const s = j.el.querySelector(".st"); s.textContent = t; s.className = "st " + cls; if (p != null) j.el.querySelector(".bar i").style.width = Math.min(100, p) + "%"; };
+async function run() {
+  if (busy) return; busy = true;
+  while (jobs.some(j => !j.done)) {
+    const j = jobs.find(j => !j.done);
+    try { await doFile(j); } catch (e) { console.error(e); setSt(j, "Couldn't finish: " + (e?.message || e), "err", 100); }
+    j.done = true; renderDl(); if (j.pdf) { const pk = j.el.querySelector(".pk"); pk.hidden = false; pk.querySelector("button").onclick = () => openPicker(j); }
+  }
+  busy = false;
+}
+async function ocr() {
+  if (sched) return sched;
+  sched = Tesseract.createScheduler();
+  const n = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) - 1));
+  await Promise.all([...Array(n)].map(async () => {
+    const w = await Tesseract.createWorker("eng", 1, OCR_PATHS);
+    await w.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1" });
+    sched.addWorker(w);
+  }));
+  return sched;
+}
+
+/* ---------- rendering & pixels ---------- */
+pdfjsLib.GlobalWorkerOptions.workerSrc = "";
+function render(page, rot, scale, x, y, w, h) {
+  const vp = page.getViewport({ scale, rotation: rot }), c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(w * scale)); c.height = Math.max(1, Math.round(h * scale));
+  const ctx = c.getContext("2d", { willReadFrequently: true }); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+  return page.render({ canvasContext: ctx, viewport: vp, transform: [1, 0, 0, 1, -x * scale, -y * scale] }).promise.then(() => c);
+}
+function mask(c) {   // 1 = ink
+  const { width: W, height: H } = c, d = c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, W, H).data, m = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) m[i] = d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2] < 480 ? 1 : 0;
+  return { m, W, H };
+}
+function longRuns(M, horiz, minLen) {   // continuous line segments (gap tolerance 3px)
+  const { m, W, H } = M, out = [], A = horiz ? H : W, B = horiz ? W : H;
+  for (let a = 0; a < A; a++) {
+    let s = -1, gap = 0;
+    for (let b = 0; b <= B; b++) {
+      const ink = b < B && m[horiz ? a * W + b : b * W + a];
+      if (ink) { if (s < 0) s = b; gap = 0; }
+      else if (s >= 0 && (++gap > 3 || b === B)) { const e = b - gap; if (e - s >= minLen) out.push({ a, s, e }); s = -1; gap = 0; }
+    }
+  }
+  return out;
+}
+const merge = (list, tol = 2) => { const o = []; for (const v of list.sort((p, q) => p - q)) { if (o.length && v - o[o.length - 1].e <= tol) o[o.length - 1].e = v; else o.push({ s: v, e: v }); } return o.map(r => (r.s + r.e) / 2); };
+
+/* ---------- orientation: read a close-up of the table's own text in each direction ---------- */
+async function detectRotation(page, box, hint) {   // box in unrotated points
+  const cw = box.w * .34, ch = box.h * .34, cx = box.x + box.w * .33, cy = box.y + box.h * .33;
+  const s = Math.min(1100 / 72, Math.sqrt(2.5e6 / (cw * ch)));
+  const c = await render(page, 0, s, cx, cy, cw, ch), S = await ocr();
+  { // erase grid lines so only the text is left
+    const g = c.getContext("2d", { willReadFrequently: true }), { m, W, H } = mask(c);
+    g.fillStyle = "#fff";
+    for (const r of longRuns({ m, W, H }, true, W * .3)) g.fillRect(r.s, r.a - 1, r.e - r.s + 1, 3);
+    for (const r of longRuns({ m, W, H }, false, H * .3)) g.fillRect(r.a - 1, r.s, 3, r.e - r.s + 1);
+  }
+  const tries = hint != null ? [hint, ...[0, 90, 180, 270].filter(r => r !== hint)] : [0, 90, 180, 270];
+  let best = { r: 0, score: -1 };
+  for (const r of tries) {
+    const o = document.createElement("canvas"); o.width = r % 180 ? c.height : c.width; o.height = r % 180 ? c.width : c.height;
+    const g = o.getContext("2d"); g.translate(o.width / 2, o.height / 2); g.rotate(r * Math.PI / 180); g.drawImage(c, -c.width / 2, -c.height / 2);
+    const res = await S.addJob("recognize", o);
+    const score = (res.data.words || []).filter(w => w.confidence > 80 && /[A-Za-z0-9]{2,}/.test(w.text)).length;
+    if (score > best.score) best = { r, score };
+    if (r === hint && score >= 10) return r;
+  }
+  return best.r;
+}
+function toRotated(page, rot, b) {   // unrotated-point box -> point box on the page turned by rot
+  const v0 = page.getViewport({ scale: 1, rotation: 0 }), v1 = page.getViewport({ scale: 1, rotation: rot });
+  const pts = [[b.x, b.y], [b.x + b.w, b.y + b.h]].map(([x, y]) => v1.convertToViewportPoint(...v0.convertToPdfPoint(x, y)));
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  return { x: Math.min(...xs), y: Math.min(...ys), w: Math.abs(xs[1] - xs[0]), h: Math.abs(ys[1] - ys[0]) };
+}
+
+/* ---------- table finding ---------- */
+function transpose({ m, W, H }) { const t = new Uint8Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) t[x * H + y] = m[y * W + x]; return { m: t, W: H, H: W }; }
+function findTables(M) {
+  const segs = longRuns(M, true, Math.max(60, M.W * 0.05)), groups = [], tol = Math.max(6, M.W * 0.006);
+  for (const sg of segs) {
+    const g = groups.find(g => Math.abs(g.s - sg.s) < tol && Math.abs(g.e - sg.e) < tol && sg.a - g.y1 < M.H * 0.2);
+    if (g) { g.n++; g.y1 = sg.a; g.ys.push(sg.a); } else groups.push({ s: sg.s, e: sg.e, y0: sg.a, y1: sg.a, n: 1, ys: [sg.a] });
+  }
+  // two schedules stacked at the same width: split where no column line runs across the gap
+  const out = [];
+  for (const g of groups) {
+    const L = merge(g.ys); let start = 0;
+    for (let i = 1; i <= L.length; i++) {
+      let cut = i === L.length;
+      if (!cut && L[i] - L[i - 1] > 12 && i - start >= 3 && L.length - i >= 3) {
+        const ya = Math.round(L[i - 1]) + 3, yb = Math.round(L[i]) - 3; let bridges = 0;
+        for (let x = Math.round(g.s); x <= g.e && bridges < 2; x++) { let n = 0; for (let y = ya; y < yb; y++) n += M.m[y * M.W + x]; if (n >= (yb - ya) * .9) { bridges++; x += 3; } }
+        cut = bridges < 2;
+      }
+      if (cut) { const part = L.slice(start, i); if (part.length >= 3) out.push({ s: g.s, e: g.e, y0: part[0], y1: part[part.length - 1], lines: part }); start = i; }
+    }
+  }
+  return out.filter(g => g.y1 - g.y0 > Math.max(30, M.H * 0.012) && g.e - g.s > 60)
+    .sort((a, b) => (b.e - b.s) * (b.y1 - b.y0) - (a.e - a.s) * (a.y1 - a.y0));
+}
+
+/* ---------- cleaning ---------- */
+function clean(s) {
+  let t = s.trim().replace(/^[|\[\]]+\s*|\s*[|\[\]]+$/g, "").replace(/[‘’`´]/g, "'").replace(/[“”]/g, '"').replace(/[—–]/g, "-").replace(/\s+/g, " ").trim();
+  if (/^[{|\[\]lI]$/.test(t)) t = "1";
+  const dim = t.match(/^(\d{1,2})\s*['"]?\s*[-_.=~]+\s*([\dOoQDgaB]{1,2})\s*"?$/);   // feet - inches
+  if (dim && /['"]/.test(t)) { let inch = dim[2].replace(/[OoQD]/g, "0").replace(/g/g, "9").replace(/[aB]/g, "8"); if (/^0\d$/.test(inch)) inch = inch[1]; t = `${dim[1]}' - ${inch}"`; }
+  let fr = t.match(/^(\d)(1|3|5|7|9|11|13|15)\/(2|4|8|16)"$/); if (fr) t = `${fr[1]} ${fr[2]}/${fr[3]}"`;
+  fr = t.match(/^[©(|iIl!\]'\\]\s*(\d+\/\d+")$/); if (fr) t = `1 ${fr[1]}`;        // "1 3/4" with a misread 1
+  const det = t.match(/^(\d{1,2})[1Il|](\d{1,2}-[A-Z]\d{2,4}.*)$/); if (det) t = `${det[1]}/${det[2]}`;  // detail ref 7/3-A901
+  t = t.replace(/\b([A-Z])([0-9OQ]{3,4})([A-Z]?)\b/g, (a, p, mid, q) => p + mid.replace(/[OQ]/g, "0") + q);   // room numbers like G000A
+  return t;
+}
+
+/* ---------- main ---------- */
+async function doFile(j) {
+  setSt(j, "Loading the reading tools", "", 2); await ocr();
+  const pdf = j.pdf = await pdfjsLib.getDocument({ data: await j.f.arrayBuffer() }).promise;
+  let found = 0, hint = null;
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const entry = { fi: j.idx, file: j.f.name, page: p, tables: [], note: "" }; pages.push(entry);
+    try { await doPage(j, pdf, p, entry, () => hint, h => hint = h); } catch (e) { console.error(e); entry.note = "This page couldn't be read."; }
+    found += entry.tables.length;
+    if (!entry.tables.length && !entry.note) entry.note = "No schedule on this page.";
+    if (j.mode === "w") entry.excelSkip = true;
+    renderDl();
+  }
+  const bad = pages.filter(e => e.fi === j.idx && /couldn't/.test(e.note)).length;
+  setSt(j, `Done: ${pdf.numPages} page${pdf.numPages > 1 ? "s" : ""}` + (found ? `, ${found} schedule${found === 1 ? "" : "s"} found` : j.mode.includes("x") ? ", no schedules in this file" : "") + (bad ? `, ${bad} page${bad > 1 ? "s" : ""} couldn't be read` : ""), bad ? "err" : "done", 100);
+}
+
+async function doPage(j, pdf, p, entry, getHint, setHint) {
+  let hint = getHint();
+  {
+    const page = await pdf.getPage(p), base = (p - 1) / pdf.numPages * 100, span = 100 / pdf.numPages;
+    const prog = (f, t) => setSt(j, `Page ${p} of ${pdf.numPages}: ${t}`, "", base + span * f);
+    prog(.03, "finding tables");
+    const v0 = page.getViewport({ scale: 1, rotation: 0 });
+    const ds = Math.min(250 / 72, Math.sqrt(14e6 / (v0.width * v0.height)));
+    const pc = await render(page, 0, ds, 0, 0, v0.width, v0.height), PM = mask(pc);
+    // grid tables show up as groups of long lines in one direction or the other
+    const tH = findTables(PM).map(g => ({ x: g.s, y: g.y0, w: g.e - g.s, h: g.y1 - g.y0 }));
+    const tV = findTables(transpose(PM)).map(g => ({ x: g.y0, y: g.s, w: g.y1 - g.y0, h: g.e - g.s }));
+    const tbl = [];
+    for (const b of [...tH, ...tV].sort((a, c) => c.w * c.h - a.w * a.h))
+      if (!tbl.some(t => { const ix = Math.max(0, Math.min(b.x + b.w, t.x + t.w) - Math.max(b.x, t.x)), iy = Math.max(0, Math.min(b.y + b.h, t.y + t.h) - Math.max(b.y, t.y)); return ix * iy > .5 * b.w * b.h; })) tbl.push(b);
+    tbl.sort((a, c) => Math.abs(a.y - c.y) > Math.min(a.h, c.h) * .5 ? a.y - c.y : a.x - c.x);   // reading order on the page
+    const wantX = j.mode.includes("x"), wantW = j.mode.includes("w");
+    for (let i = 0; i < tbl.length; i++) {
+      const g = tbl[i], f0 = i / tbl.length * (wantW ? .7 : 1), f1 = (i + 1) / tbl.length * (wantW ? .7 : 1);
+      const B = { x: g.x / ds - 1, y: g.y / ds - 1, w: g.w / ds + 2, h: g.h / ds + 2 };
+      prog(.05 + .9 * f0, "finding which way is up");
+      const rot = hint = await detectRotation(page, B, hint); setHint(hint);
+      const R = toRotated(page, rot, B);
+      const T = await doTable(page, rot, R, (f, t) => prog(.1 + .9 * (f0 + (f1 - f0) * f), t));
+      if (T) {
+        const th = document.createElement("canvas"), sc = 400 / Math.max(pc.width, pc.height);
+        th.width = pc.width * sc; th.height = pc.height * sc; const tc = th.getContext("2d");
+        tc.drawImage(pc, 0, 0, th.width, th.height); tc.strokeStyle = "#1556c9"; tc.lineWidth = 3; tc.strokeRect(g.x * sc, g.y * sc, g.w * sc, g.h * sc);
+        Object.assign(T, { file: j.f.name, page: p, thumb: th, B, rot }); tables.push(T); entry.tables.push(T); show(T);
+      }
+    }
+    if (wantW) { prog(.75, "reading the page text"); entry.blocks = await pageText(page, entry.tables, getHint() ?? hint); entry.textRot = entry.blocks.rot; }
+  }
+}
+
+/* ---------- Word: page text in reading order, with the schedules in place ---------- */
+let pageWorker = null;
+async function fullPageOcr() {
+  if (pageWorker) return pageWorker;
+  pageWorker = await Tesseract.createWorker("eng", 1, OCR_PATHS);
+  await pageWorker.setParameters({ tessedit_pageseg_mode: "3", preserve_interword_spaces: "0" });
+  return pageWorker;
+}
+function paragraphsFrom(lines) {   // lines: {x, y, h, t} in reading space, y = top
+  lines.sort((a, b) => a.y - b.y || a.x - b.x);
+  const hs = lines.map(l => l.h).sort((a, b) => a - b), med = hs[hs.length >> 1] || 10, out = [];
+  for (const l of lines) {
+    const last = out[out.length - 1], big = l.h > med * 1.3;
+    if (last && !big && !last.big && l.y - last.bottom < med * .9 && Math.abs(l.h - last.h) < med * .25) {
+      last.t = /-$/.test(last.t) ? last.t.slice(0, -1) + l.t : last.t + " " + l.t; last.bottom = l.y + l.h;
+    } else out.push({ type: big ? "h" : "p", y: l.y, t: l.t, h: l.h, big, bottom: l.y + l.h });
+  }
+  return out.filter(b => b.t.trim());
+}
+async function pageText(page, tbls, rotHint) {
+  const tc = await page.getTextContent(), items = tc.items.filter(it => it.str && it.str.trim());
+  let blocks = [], rot = 0;
+  if (items.reduce((n, it) => n + it.str.trim().length, 0) > 30) {
+    // real text in the PDF: pick the turn that makes most text run left to right
+    let best = -1;
+    for (const r of [0, 90, 180, 270]) {
+      const vp = page.getViewport({ scale: 1, rotation: r });
+      const n = items.filter(it => { const m = pdfjsLib.Util.transform(vp.transform, it.transform); return m[0] > 0 && Math.abs(m[1]) < m[0] * .2; }).length;
+      if (n > best) { best = n; rot = r; }
+    }
+    const vp = page.getViewport({ scale: 1, rotation: rot });
+    const boxes = tbls.map(T => toRotated(page, rot, T.B));
+    const raw = items.map(it => { const m = pdfjsLib.Util.transform(vp.transform, it.transform), h = Math.hypot(m[2], m[3]) || 10; return { x: m[4], y: m[5] - h, h, w: (it.width || 0), t: it.str }; })
+      .filter(l => !boxes.some(b => l.x >= b.x - 2 && l.x <= b.x + b.w + 2 && l.y + l.h / 2 >= b.y - 2 && l.y + l.h / 2 <= b.y + b.h + 2));
+    // pieces on the same baseline become one line
+    raw.sort((a, b) => a.y - b.y || a.x - b.x);
+    const lines = [];
+    for (const r of raw) { const L = lines.find(l => Math.abs(l.y - r.y) < r.h * .5); if (L) { L.parts.push(r); L.h = Math.max(L.h, r.h); } else lines.push({ y: r.y, h: r.h, parts: [r] }); }
+    blocks = paragraphsFrom(lines.map(L => { L.parts.sort((a, b) => a.x - b.x); let t = "", end = null; for (const q of L.parts) { t += (end != null && q.x - end > q.h * .15 && !/\s$/.test(t) ? " " : "") + q.t; end = q.x + q.w; } return { x: L.parts[0].x, y: L.y, h: L.h, t: t.replace(/\s+/g, " ").trim() }; }));
+    blocks.forEach(b => b.y = b.y);
+    tbls.forEach((T, i) => blocks.push({ type: "t", y: boxes[i].y, T }));
+  } else {
+    // a scan or flattened print: read the page image
+    const v0 = page.getViewport({ scale: 1, rotation: 0 });
+    rot = tbls[0]?.rot ?? await detectRotation(page, { x: v0.width * .05, y: v0.height * .05, w: v0.width * .9, h: v0.height * .9 }, rotHint);
+    const vp = page.getViewport({ scale: 1, rotation: rot }), sc = Math.min(300 / 72, Math.sqrt(12e6 / (vp.width * vp.height)));
+    const c = await render(page, rot, sc, 0, 0, vp.width, vp.height), g = c.getContext("2d");
+    const boxes = tbls.map(T => toRotated(page, rot, T.B));
+    g.fillStyle = "#fff"; boxes.forEach(b => g.fillRect(b.x * sc - 4, b.y * sc - 4, b.w * sc + 8, b.h * sc + 8));   // schedules are added as tables, not as text
+    const w = await fullPageOcr(), r = await w.recognize(c, {}, { blocks: true, text: true });
+    for (const bl of r.data.blocks || []) for (const pa of bl.paragraphs || []) {
+      if (pa.confidence < 45) continue;
+      const lines = (pa.lines || []).map(l => l.text.trim()).filter(Boolean); if (!lines.length) continue;
+      const t = lines.reduce((a, l) => /-$/.test(a) ? a.slice(0, -1) + l : (a ? a + " " : "") + l, "").replace(/\s+/g, " ").trim();
+      if (t.replace(/[^A-Za-z0-9]/g, "").length < 2) continue;
+      // drawings produce scraps of labels and hatching: keep only text that reads like words
+      const tok = t.split(" "), wordy = tok.filter(w => /^([A-Za-z][a-z]{2,}|[A-Z]{2,}|[A-Za-z]{1,2}|\d[\d.,'"/-]*)$/.test(w.replace(/[.,;:()"'!?&-]+$|^[("']+/g, ""))).length;
+      if (wordy / tok.length < .75 || pa.confidence < 60) continue;
+      const lh = (pa.bbox.y1 - pa.bbox.y0) / lines.length / sc;
+      blocks.push({ type: "p", y: pa.bbox.y0 / sc, h: lh, t });
+    }
+    const hs = blocks.map(b => b.h).sort((a, b) => a - b), med = hs[hs.length >> 1] || 10;
+    blocks.forEach(b => { if (b.h > med * 1.4 && b.t.length < 90) b.type = "h"; });
+    tbls.forEach((T, i) => blocks.push({ type: "t", y: boxes[i].y, T }));
+  }
+  blocks.rot = rot;
+  return blocks.sort((a, b) => a.y - b.y);
+}
+
+async function buildDocx() {
+  const D = window.docx, F = "Arial";
+  const list = pages.filter(p => p.blocks).sort((a, b) => a.fi - b.fi || a.page - b.page);
+  const cellBorder = { style: D.BorderStyle.SINGLE, size: 4, color: "999999" }, borders = { top: cellBorder, bottom: cellBorder, left: cellBorder, right: cellBorder };
+  const run = (t, o = {}) => new D.TextRun({ text: String(t ?? ""), font: F, ...o });
+  const tableOf = T => {
+    const sz = T.cols.length > 14 ? 13 : T.cols.length > 8 ? 15 : 18, rows = [];
+    const cell = (t, o = {}) => new D.TableCell({ borders, columnSpan: o.span, shading: o.fill ? { type: D.ShadingType.CLEAR, color: "auto", fill: o.fill } : undefined, margins: { top: 30, bottom: 30, left: 50, right: 50 },
+      children: [new D.Paragraph({ alignment: o.center ? D.AlignmentType.CENTER : undefined, children: [run(t, { size: sz, bold: o.bold, color: o.color })] })] });
+    rows.push(new D.TableRow({ children: [cell(T.title, { span: T.cols.length + 1, bold: true })] }));
+    if (T.groups.some(g => g)) {
+      const cs = [cell("")]; let i = 0;
+      while (i < T.cols.length) { let j = i; while (j + 1 < T.cols.length && T.groups[j + 1] === T.groups[i]) j++; cs.push(cell(T.groups[i], { span: j - i + 1, bold: true, center: true, fill: T.groups[i] ? "D9E1F2" : undefined })); i = j + 1; }
+      rows.push(new D.TableRow({ children: cs }));
+    }
+    rows.push(new D.TableRow({ tableHeader: true, children: ["No.", ...T.cols].map(c => cell(c, { bold: true, center: true, fill: "1F3864", color: "FFFFFF" })) }));
+    T.rows.forEach((r, i) => rows.push(new D.TableRow({ children: [String(i + 1), ...r].map(v => cell(v, { fill: i % 2 ? "F2F2F2" : undefined })) })));
+    return new D.Table({ rows, width: { size: 100, type: D.WidthType.PERCENTAGE } });
+  };
+  const sections = list.map(P => {
+    const wide = (P.tables || []).some(T => !T.removed && T.cols.length > 8);
+    const kids = [new D.Paragraph({ spacing: { after: 160 }, children: [run(`${P.file}, page ${P.page}`, { size: 16, italics: true, color: "777777" })] })];
+    const blocks = (P.blocks || P.tables.map(T => ({ type: "t", T }))).filter(b => !(b.T && b.T.removed));
+    if (!blocks.length) kids.push(new D.Paragraph({ children: [run(P.note && P.note !== "No schedule on this page." ? P.note : "No text on this page.", { size: 22, color: "777777" })] }));
+    for (const b of blocks) {
+      if (b.type === "t") { kids.push(tableOf(b.T), new D.Paragraph({ children: [] })); continue; }
+      kids.push(new D.Paragraph(b.type === "h" ? { spacing: { before: 120, after: 120 }, children: [run(b.t, { bold: true, size: 28 })] } : { spacing: { after: 120 }, children: [run(b.t, { size: 22 })] }));
+    }
+    return { properties: { page: { size: { orientation: wide ? D.PageOrientation.LANDSCAPE : D.PageOrientation.PORTRAIT }, margin: { top: 720, bottom: 720, left: 720, right: 720 } } }, children: kids };
+  });
+  const doc = new D.Document({ creator: "fslabsco.com - Sitheek A HAMEED", title: "Converted PDF", sections });
+  return D.Packer.toBlob(doc);
+}
+async function save(blob, name) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+async function doTable(page, rot, R, prog, picked = false) {
+  // grid at analysis resolution
+  const as = Math.min(400 / 72, Math.sqrt(14e6 / (R.w * R.h)));
+  const c = await render(page, rot, as, R.x, R.y, R.w, R.h), M = mask(c);
+  const H = (() => {   // grid lines; a thick dark band (a shaded heading row) gives its top and bottom edges instead
+    const ys = [], out = []; let g = [];
+    for (let y = 0; y < M.H; y++) { let n = 0; for (let x = 0; x < M.W; x++) n += M.m[y * M.W + x]; if (n > M.W * .6) ys.push(y); }
+    const flush = () => { if (!g.length) return; const a = g[0], b = g[g.length - 1]; if (b - a > Math.max(10, as * 2.5)) out.push(a, b); else out.push((a + b) / 2); g = []; };
+    for (const y of ys) { if (g.length && y - g[g.length - 1] > 2) flush(); g.push(y); }
+    flush(); return out;
+  })();
+  // gaps between lines of text (used when a table has few or no ruled lines)
+  const vlineX = new Set(); for (const r of longRuns(M, false, M.H * .5)) for (let d = -2; d <= 2; d++) vlineX.add(r.a + d);
+  const textCuts = (y0, y1) => {
+    const blank = []; for (let y = Math.round(y0); y < y1; y++) { let n = 0; for (let x = 0; x < M.W; x++) if (!vlineX.has(x)) n += M.m[y * M.W + x]; blank.push(n === 0); }
+    const cuts = []; let s0 = -1;
+    blank.forEach((b, i) => { if (b && s0 < 0) s0 = i; if ((!b || i === blank.length - 1) && s0 >= 0) { const e = b ? i : i - 1; if (s0 > 0 && i < blank.length - 1) cuts.push(y0 + (s0 + e) / 2); s0 = -1; } });
+    return cuts;
+  };
+  if (H.length < 3) { if (!picked) return null; H.splice(0, H.length, 0, ...textCuts(0, M.H), M.H - 1); }
+  if (H.length < 3) return null;
+  const gaps = H.slice(1).map((y, i) => y - H[i]);
+  // header: tallest gap among the top part, if clearly taller than a normal row
+  const sorted = [...gaps].sort((a, b) => a - b); let rowGap = sorted[Math.floor(sorted.length * .25)] || gaps[0];
+  let hIdx = 0, topN = Math.max(1, Math.ceil(gaps.length * .3));
+  for (let i = 0; i < topN; i++) if (gaps[i] > gaps[hIdx]) hIdx = i;
+  if (gaps[hIdx] < rowGap * 1.8) hIdx = 0;
+  const hb = H[hIdx + 1];
+  // columns: vertical lines covering most of the data area
+  const dataH = H[H.length - 1] - hb;
+  let V = merge(longRuns(M, false, dataH * 0.5).filter(r => r.s <= hb + rowGap && r.e >= H[H.length - 1] - rowGap).map(r => r.a));
+  if (V.length < 3) {   // no column lines: columns are the wide blank strips between the text
+    const lineY = new Set(); H.forEach(y => { for (let d = -3; d <= 3; d++) lineY.add(Math.round(y) + d); });
+    const ink = new Uint16Array(M.W);
+    for (let y = Math.round(hb); y < H[H.length - 1]; y++) if (!lineY.has(y)) for (let x = 0; x < M.W; x++) ink[x] += M.m[y * M.W + x];
+    const minGap = Math.max(8, as * 6), cuts = []; let s0 = -1, first = ink.findIndex(v => v > 0), last = M.W - 1 - [...ink].reverse().findIndex(v => v > 0);
+    for (let x = first; x <= last + 1; x++) { const b = x <= last && ink[x] === 0; if (b && s0 < 0) s0 = x; if (!b && s0 >= 0) { if (x - s0 >= minGap) cuts.push((s0 + x) / 2); s0 = -1; } }
+    for (let y = Math.round(H[0]); y < hb; y++) if (!lineY.has(y)) for (let x = 0; x < M.W; x++) if (M.m[y * M.W + x]) { if (x < first) first = x; if (x > last) last = x; }   // headings can be wider than the data
+    V = [Math.max(0, first - as * 3), ...cuts.filter(c => c > first && c < last), Math.min(M.W - 1, last + as * 3)];
+  }
+  if (V.length < 2) return null;
+  const cols = V.slice(1).map((x, i) => [V[i], x]).filter(([a, b]) => b - a > 4);
+  let rows = H.slice(hIdx + 1).slice(1).map((y, i) => [H[hIdx + 1 + i], y]).filter(([a, b]) => b - a > 3);
+  if (rows.length < 3) {   // few ruled lines: each line of text is a row
+    rows = rows.flatMap(([a, b]) => { const c = textCuts(a + 2, b - 2); const ys = [a, ...c, b]; return ys.slice(1).map((y, i) => [ys[i], y]); }).filter(([a, b]) => b - a > 3);
+    const rh = rows.map(([a, b]) => b - a).sort((p, q) => p - q); if (rh.length) rowGap = rh[Math.floor(rh.length * .25)];
+  }
+  // header cells: own heading (just above hb) and an optional group heading above it
+  const sub = (y0, y1, x0, x1) => { // horizontal breaks inside a column's header area
+    const br = []; for (let y = Math.round(y0) + 2; y < y1 - 2; y++) { let n = 0; for (let x = Math.round(x0) + 2; x < x1 - 2; x++) n += M.m[y * M.W + x]; if (n > (x1 - x0 - 4) * .85) br.push(y); }
+    const out = []; let g = [];   // thin runs are lines; a thick run is a shaded fill, not a break
+    const flush = () => { if (g.length && g[g.length - 1] - g[0] <= Math.max(10, as * 2.5)) out.push((g[0] + g[g.length - 1]) / 2); g = []; };
+    for (const y of br) { if (g.length && y - g[g.length - 1] > 2) flush(); g.push(y); }
+    flush(); return out;
+  };
+  // work scale: single-line rows become ~72px tall
+  const ws = Math.min(as * 72 / rowGap, 1400 / 72), k = ws / as, S = await ocr();
+  const inkH = [];
+  const cellText = async (cc, header) => {
+    const { m, W, H: h } = mask(cc); let x0 = W, x1 = -1, y0 = h, y1 = -1, e = header ? 5 : 3, ey = header ? 1 : 3;
+    for (let y = ey; y < h - ey; y++) for (let x = e; x < W - e; x++) if (m[y * W + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return { t: "", conf: 100 };
+    const ih = y1 - y0 + 1, iw = x1 - x0 + 1, lineH = inkH.length ? inkH[Math.floor(inkH.length * .3)] : 40;
+    if (!header && ih <= Math.max(4, lineH * .3) && iw < lineH * 2.5) return { t: "-", conf: 95 };
+    const tryOne = async deg => {
+      const sc = header ? Math.min(3, 40 / Math.max(10, Math.min(iw, ih) * .6)) : 40 / Math.max(8, lineH), pad = 24;
+      const sw = deg % 180 ? ih : iw, sh = deg % 180 ? iw : ih;
+      const o = document.createElement("canvas"); o.width = Math.round(sw * sc) + pad * 2; o.height = Math.round(sh * sc) + pad * 2;
+      const g = o.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, o.width, o.height); g.imageSmoothingQuality = "high";
+      g.translate(o.width / 2, o.height / 2); g.rotate(deg * Math.PI / 180);
+      g.drawImage(cc, x0, y0, iw, ih, -iw * sc / 2, -ih * sc / 2, iw * sc, ih * sc);
+      const r = await S.addJob("recognize", o); return { t: clean(r.data.text || ""), conf: r.data.confidence };
+    };
+    if (!header) return tryOne(0);
+    const fix = o => ({ ...o, t: o.t.replace(/(?<=[A-Z])0|0(?=[A-Z])/g, "O") });
+    const opts = [fix(await tryOne(0))];
+    if (ih > iw * 1.3) opts.push(fix(await tryOne(90)), fix(await tryOne(-90)));
+    return opts.reduce((p, q) => q.conf > p.conf ? q : p);
+  };
+  const crop = (src, x0, y0, x1, y1, inset) => {
+    const o = document.createElement("canvas"); o.width = Math.max(1, Math.round(x1 - x0 - inset * 2)); o.height = Math.max(1, Math.round(y1 - y0 - inset * 2));
+    const g = o.getContext("2d", { willReadFrequently: true }); g.drawImage(src, -(x0 + inset), -(y0 + inset));
+    { const d = g.getImageData(0, 0, o.width, o.height), px = d.data; let dark = 0;
+      for (let i = 0; i < px.length; i += 4) if (px[i] + px[i + 1] + px[i + 2] < 384) dark++;
+      if (dark > px.length / 4 * .45) { for (let i = 0; i < px.length; i += 4) { px[i] = 255 - px[i]; px[i + 1] = 255 - px[i + 1]; px[i + 2] = 255 - px[i + 2]; } g.putImageData(d, 0, 0); } }
+    // wipe any leftover grid-line fragments along the cell edges
+    const { m, W, H: h } = mask(o); g.fillStyle = "#fff";
+    const e = Math.max(4, inset);   // only the outer edge band can hold a line fragment
+    for (let y = 0; y < h; y++) { if (y > e && y < h - 1 - e) continue; let n = 0; for (let x = 0; x < W; x++) n += m[y * W + x]; if (n > W * .5) g.fillRect(0, y - 1, W, 3); }
+    for (let x = 0; x < W; x++) { if (x > e && x < W - 1 - e) continue; let n = 0; for (let y = 0; y < h; y++) n += m[y * W + x]; if (n > h * .5) g.fillRect(x - 1, 0, 3, h); }
+    return o;
+  };
+
+  // read body in bands
+  const inset = Math.max(5, Math.round(rowGap * k * .06)), maxBandPx = 14e6 / (M.W * k);
+  const bands = []; let cur = [];
+  for (const r of rows) { if (cur.length && (r[1] - cur[0][0]) * k > maxBandPx) { bands.push(cur); cur = []; } cur.push(r); }
+  if (cur.length) bands.push(cur);
+  const out = [], chk = new Set(); let done = 0;
+  for (const band of bands) {
+    const y0 = band[0][0], y1 = band[band.length - 1][1];
+    const bc = await render(page, rot, ws, R.x, R.y + y0 / as, R.w, (y1 - y0) / as + 1 / ws);
+    if (!inkH.length) {   // measure typical single-line text height
+      for (const [a, b] of band.slice(0, 12)) for (const [xa, xb] of cols) {
+        const cc = crop(bc, xa * k, (a - y0) * k, xb * k, (b - y0) * k, inset), { m, W, H: h } = mask(cc); let t = h, bt = -1;
+        for (let y = 0; y < h; y++) for (let x = 0; x < W; x++) if (m[y * W + x]) { if (y < t) t = y; bt = y; }
+        if (bt >= 0 && bt - t > 6) inkH.push(bt - t + 1);
+      }
+      inkH.sort((p, q) => p - q);
+    }
+    const jobs = band.map(([a, b]) => Promise.all(cols.map(([xa, xb]) => cellText(crop(bc, xa * k, (a - y0) * k, xb * k, (b - y0) * k, inset), false))));
+    for (const p of jobs) { const r = await p; out.push(r); done++; prog(.1 + .88 * done / rows.length, `reading cells (row ${done} of ${rows.length})`); }
+  }
+  // header: title row across the top, group headings (like DOOR / FRAME) and each column's own heading
+  prog(.99, "reading the headings");
+  let names = cols.map(() => ""), groups = cols.map(() => ""), title = "";
+  if (hb - H[0] > 3) {
+    const top = H[0], hs = Math.min(ws, 1000 / 72), kh = hs / as;
+    const hc = await render(page, rot, hs, R.x, R.y + top / as, R.w, (hb - top) / as);
+    const bands = cols.map(([xa, xb]) => { const b = [top, ...sub(top, hb, xa, xb), hb], bs = b.slice(1).map((y, i) => [b[i], y]).filter(([p, q]) => q - p > Math.max(6, as * 3)); return bs.length ? bs : [[top, hb]]; });
+    // title: the top band, when every column shares it and no column line crosses it
+    const t0 = bands.map(b => b[0][1]);
+    if (bands.every(b => b.length >= 2) && Math.max(...t0) - Math.min(...t0) < 4) {
+      const ty = Math.max(...t0);
+      const crossed = cols.slice(1).some(([xa]) => { let n = 0; for (let y = Math.round(top) + 3; y < ty - 3; y++) n += M.m[y * M.W + Math.round(xa)] | M.m[y * M.W + Math.round(xa) + 1] | M.m[y * M.W + Math.round(xa) - 1]; return n > (ty - top - 6) * .8; });
+      if (!crossed) {
+        const tt = await cellText(crop(hc, 0, 0, M.W * kh, (ty - top) * kh, 3), true);
+        if (tt.t && tt.conf > 50) title = tt.t;
+        bands.forEach(b => b.shift());
+      }
+    }
+    // group headings: the band above a column's own heading, spanning neighbouring columns up to a column line
+    const spans = [];
+    cols.forEach(([xa], i) => {
+      const b = bands[i]; if (b.length < 2) return;
+      const [g0, g1] = b[b.length - 2];
+      let n = 0; for (let y = Math.round(g0) + 3; y < g1 - 3; y++) n += M.m[y * M.W + Math.round(xa)] | M.m[y * M.W + Math.round(xa) + 1] | M.m[y * M.W + Math.round(xa) - 1];
+      const line = n > (g1 - g0 - 6) * .8, last = spans[spans.length - 1];
+      if (last && last.end === i - 1 && Math.abs(last.g0 - g0) < 4 && Math.abs(last.g1 - g1) < 4 && !line) last.end = i; else spans.push({ start: i, end: i, g0, g1 });
+    });
+    await Promise.all(spans.map(async sp => {
+      const r = await cellText(crop(hc, cols[sp.start][0] * kh, (sp.g0 - top) * kh, cols[sp.end][1] * kh, (sp.g1 - top) * kh, 3), true);
+      if (r.t && r.conf > 50) for (let i = sp.start; i <= sp.end; i++) groups[i] = r.t;
+    }));
+    names = await Promise.all(cols.map(async ([xa, xb], i) => {
+      const [lo, hi] = bands[i][bands[i].length - 1];
+      const own = await cellText(crop(hc, xa * kh, (lo - top) * kh, xb * kh, (hi - top) * kh, 3), true);
+      return own.conf > 40 ? own.t : "";
+    }));
+  }
+  // drop empty rows, flag low confidence
+  const rowsT = [];
+  out.forEach(r => { if (r.some(c => c.t)) { const i = rowsT.length; rowsT.push(r.map(c => c.t)); r.forEach((c, ci) => { if (c.t && c.conf < 70) chk.add(i + "," + ci); }); } });
+  // a value one character away from a value that fills most of its column is probably a misread: flag it
+  cols.forEach((_, ci) => {
+    const n = {}; rowsT.forEach(r => { if (r[ci]) n[r[ci]] = (n[r[ci]] || 0) + 1; });
+    const common = Object.keys(n).filter(v => n[v] >= 5 && v.length >= 3);
+    rowsT.forEach((r, ri) => { const v = r[ci]; if (v && n[v] * 2 <= Math.max(...common.map(c => n[c]), 0) && common.some(c => c.length === v.length && [...c].filter((ch, k) => ch !== v[k]).length === 1)) chk.add(ri + "," + ci); });
+  });
+  // columns with no heading of their own on the drawing
+  const same = (i, j) => rowsT.filter(r => r[i] && r[i] === r[j]).length >= rowsT.length * .7;
+  names = names.map((n, i) => {
+    if (n) return n;
+    const twin = names.findIndex((m, j) => m && j !== i && same(i, j)); if (twin >= 0) return names[twin];
+    const prev = names[i - 1];
+    if (prev) return prev + (rowsT.filter(r => /[A-Za-z]{4,}/.test(r[i] || "")).length >= rowsT.length * .5 ? " - NAME" : " (2)");
+    return "Column " + (i + 1);
+  });
+  // not a data table (drawing grid, detail, legend): too small, mostly empty, or mostly unreadable
+  const cells = out.flat(), filled = cells.filter(c => c.t), avg = filled.reduce((a, c) => a + c.conf, 0) / Math.max(1, filled.length);
+  if (!picked && (rowsT.length < 2 || cols.length < 2 || filled.length < cells.length * .3 || avg < 55)) return null;
+  if (!rowsT.length) return null;
+  // no title inside the table: use the line of text just above it (e.g. "WINDOW SCHEDULE")
+  if (!title) {
+    const up = Math.min(R.y, rowGap / as * 2.4);
+    if (up > 4) {
+      const tsc = Math.min(ws, 600 / 72), tc = await render(page, rot, tsc, R.x, R.y - up, R.w, up), TM = mask(tc);
+      // only the last line of text above the table
+      let y1 = -1, y0 = -1;
+      for (let y = TM.H - 1; y >= 0; y--) { let n = 0; for (let x = 0; x < TM.W; x++) n += TM.m[y * TM.W + x]; if (n && n < TM.W * .6) { if (y1 < 0) y1 = y; y0 = y; } else if (y1 >= 0 && y1 - y > 2 && !n) break; }
+      const r = y1 >= 0 ? await cellText(crop(tc, 0, Math.max(0, y0 - 4), TM.W, Math.min(TM.H, y1 + 5), 0), true) : { t: "" };
+      if (r.t && r.conf > 60 && r.t.length < 80 && /[A-Za-z]{3}/.test(r.t)) title = r.t.split(/\s{2,}/)[0];
+    }
+  }
+  return { title: title || "Table " + (tables.length + 1), cols: names, groups, rows: rowsT, chk };
+}
+
+/* ---------- results & export ---------- */
+function show(T) {
+  const box = document.createElement("section"); box.className = "res";
+  const gRow = T.groups.some(g => g) ? `<tr><th class="no"></th>${(() => { let h = "", i = 0; while (i < T.cols.length) { let j = i; while (j + 1 < T.cols.length && T.groups[j + 1] === T.groups[i]) j++; h += `<th colspan="${j - i + 1}" class="grp">${esc(T.groups[i])}</th>`; i = j + 1; } return h; })()}</tr>` : "";
+  box.innerHTML = `<div class="rh"><h2></h2><button class="btn ghost sm" type="button">Remove</button></div><p class="meta"></p><div class="tw"><div class="thumb"></div><div class="scroll"><table><thead>${gRow}<tr><th class="no">No.</th>${T.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${T.rows.map((r, i) => `<tr><td class="no">${i + 1}</td>${r.map((v, c) => `<td contenteditable="true" spellcheck="false" data-r="${i}" data-c="${c}"${T.chk.has(i + "," + c) ? ' class="chk"' : ""}>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+  box.querySelector("h2").textContent = `${T.file.replace(/\.pdf$/i, "")}: ${T.title}`;
+  box.querySelector(".meta").textContent = `Page ${T.page}: ${T.rows.length} rows, ${T.cols.length} columns, ${T.chk.size} cell${T.chk.size === 1 ? "" : "s"} to check`;
+  box.querySelector(".thumb").append(T.thumb);
+  const tb = box.querySelector("tbody");
+  tb.addEventListener("input", e => { const td = e.target.closest("td"); if (td) T.rows[+td.dataset.r][+td.dataset.c] = td.textContent; });
+  tb.addEventListener("blur", e => { const td = e.target.closest?.("td"); if (td?.classList.contains("chk")) { td.classList.remove("chk"); T.chk.delete(td.dataset.r + "," + td.dataset.c); } }, true);
+  box.querySelector(".rh button").addEventListener("click", () => { T.removed = true; box.remove(); renderDl(); });
+  $("#results").append(box); $("#rhd").hidden = false;
+}
+function renderDl() { const live = tables.filter(t => !t.removed), n = live.length; $("#dlbar").hidden = !pages.length;
+  $("#dl").hidden = !jobs.some(j => j.mode.includes("x")); $("#dlw").hidden = !jobs.some(j => j.mode.includes("w")); $("#dlsum").textContent = `${pages.length} page${pages.length === 1 ? "" : "s"} done, ${n} schedule${n === 1 ? "" : "s"}, ${live.reduce((s, t) => s + t.rows.length, 0)} rows`; }
+$("#clear").addEventListener("click", () => { if (busy) return; tables.length = 0; jobs.length = 0; pages.length = 0; $("#queue").innerHTML = ""; $("#results").innerHTML = ""; $("#qh").hidden = $("#rhd").hidden = true; renderDl(); });
+function sheetName(s, used) { let b = s.replace(/[\[\]:*?\/\\]/g, " ").trim().slice(0, 28) || "Table", n = b, i = 2; while (used.has(n.toLowerCase())) n = b.slice(0, 26) + " " + i++; used.add(n.toLowerCase()); return n; }
+const asCell = v => /^-?\d+(\.\d+)?$/.test(v.trim()) && !/^0\d/.test(v.trim()) ? +v : v;
+async function buildXlsx() {
+  const wb = new ExcelJS.Workbook(), used = new Set(["index"]); wb.creator = "fslabsco.com - Sitheek A HAMEED";
+  const F = "Arial", thin = { style: "thin", color: { argb: "FF999999" } }, box = { top: thin, left: thin, bottom: thin, right: thin };
+  const fill = c => ({ type: "pattern", pattern: "solid", fgColor: { argb: c } });
+  const multi = new Set(pages.filter(p => !p.excelSkip).map(p => p.fi)).size > 1;
+  const list = pages.filter(p => !p.excelSkip).sort((a, b) => a.fi - b.fi || a.page - b.page);
+  const idx = wb.addWorksheet("Index");
+  idx.addRow(["Converted schedules"]).getCell(1).font = { name: F, bold: true, size: 13 };
+  const ih = idx.addRow(["Sheet", "PDF file", "Page", "Schedules", "Rows", "Note"]);
+  ih.eachCell(c => Object.assign(c, { font: { name: F, bold: true, size: 10, color: { argb: "FFFFFFFF" } }, fill: fill("FF1F3864"), border: box }));
+  for (const P0 of list) {
+    const P = { ...P0, tables: P0.tables.filter(T => !T.removed) };
+    if (!P.tables.length && P0.tables.length) P.note = "No schedule on this page.";
+    const short = P.file.replace(/\.pdf$/i, "").replace(/[\[\]:*?\/\\]/g, " ").replace(/\s+/g, " ").trim();
+    const name = sheetName(multi ? `${String(P.fi + 1).padStart(2, "0")} ${short.slice(0, 16)} p${P.page}` : `Page ${P.page}`, used);
+    const ws = wb.addWorksheet(name, { pageSetup: { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: 9 } });
+    const ir = idx.addRow([name, P.file, P.page, P.tables.length, P.tables.reduce((s, t) => s + t.rows.length, 0), P.note]);
+    ir.eachCell({ includeEmpty: true }, (c, ci) => { if (ci <= 6) Object.assign(c, { font: { name: F, size: 10 }, border: box }); });
+    ir.getCell(1).value = { text: name, hyperlink: `#'${name.replace(/'/g, "''")}'!A1` };
+    ir.getCell(1).font = { name: F, size: 10, color: { argb: "FF1556C9" }, underline: true };
+    ws.addRow([`${P.file}, page ${P.page}`]).getCell(1).font = { name: F, size: 9, italic: true, color: { argb: "FF777777" } };
+    if (!P.tables.length) { ws.addRow([]); ws.addRow([P.note]).getCell(1).font = { name: F, size: 11 }; ws.getColumn(1).width = 40; continue; }
+    const widths = [];
+    P.tables.forEach((T, ti) => {
+      if (ti) { ws.addRow([]); ws.addRow([]); }
+      const n = T.cols.length + 1;
+      const tr = ws.addRow([T.title]).number; ws.mergeCells(tr, 1, tr, n);
+      Object.assign(ws.getCell(tr, 1), { font: { name: F, bold: true, size: 13 }, alignment: { vertical: "middle" } }); ws.getRow(tr).height = 22;
+      if (T.groups.some(g => g)) {
+        const r = ws.addRow([]).number; let i = 0;
+        while (i < T.cols.length) {
+          let j = i; while (j + 1 < T.cols.length && T.groups[j + 1] === T.groups[i]) j++;
+          if (T.groups[i]) { if (j > i) ws.mergeCells(r, i + 2, r, j + 2); Object.assign(ws.getCell(r, i + 2), { value: T.groups[i], font: { name: F, bold: true, size: 10 }, alignment: { horizontal: "center" }, fill: fill("FFD9E1F2"), border: box }); }
+          i = j + 1;
+        }
+      }
+      const hr = ws.addRow(["No.", ...T.cols]); hr.height = 32;
+      hr.eachCell(c => Object.assign(c, { font: { name: F, bold: true, size: 10, color: { argb: "FFFFFFFF" } }, fill: fill("FF1F3864"), alignment: { horizontal: "center", vertical: "middle", wrapText: true }, border: box }));
+      T.rows.forEach((row, i) => {
+        const r = ws.addRow([i + 1, ...row.map(asCell)]);
+        r.eachCell({ includeEmpty: true }, (c, ci) => {
+          if (ci > n) return;
+          c.font = { name: F, size: 10, color: ci === 1 ? { argb: "FF666666" } : undefined };
+          c.border = box; c.alignment = { vertical: "top", horizontal: ci === 1 ? "right" : "left", wrapText: String(c.value ?? "").length > 30 };
+          if (i % 2) c.fill = fill("FFF2F2F2");
+        });
+      });
+      widths[0] = 5;
+      T.cols.forEach((c, i) => { widths[i + 1] = Math.max(widths[i + 1] || 0, Math.min(40, Math.max(7, String(c).length * .9, ...T.rows.map(r => String(r[i] || "").length)) + 2)); });
+      if (ti === 0) {
+        ws.autoFilter = { from: { row: hr.number, column: 1 }, to: { row: hr.number + T.rows.length, column: n } };
+        if (P.tables.length === 1) ws.views = [{ state: "frozen", xSplit: 2, ySplit: hr.number }];
+        ws.pageSetup.printTitlesRow = `${tr}:${hr.number}`;
+      }
+    });
+    widths.forEach((w, i) => ws.getColumn(i + 1).width = w);
+  }
+  idx.columns = [{ width: 26 }, { width: 60 }, { width: 7 }, { width: 11 }, { width: 7 }, { width: 30 }];
+  idx.views = [{ state: "frozen", ySplit: 2 }];
+  return wb.xlsx.writeBuffer();
+}
+const outName = ext => (new Set(pages.map(p => p.file)).size === 1 ? pages[0].file.replace(/\.pdf$/i, "") : "Converted PDFs") + ext;
+$("#dl").addEventListener("click", async () => save(new Blob([await buildXlsx()], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), outName(".xlsx")));
+$("#dlw").addEventListener("click", async () => save(await buildDocx(), outName(".docx")));
+/* ---------- pick a missed table by hand ---------- */
+const pk = { j: null, p: 1, zoom: 1, cs: 1, box: null };
+async function drawPick() {
+  const page = await pk.j.pdf.getPage(pk.p), v = page.getViewport({ scale: 1, rotation: 0 });
+  const view = $("#pkView"), fitW = Math.max(300, view.clientWidth - 4), fitH = Math.max(300, view.clientHeight - 4);
+  pk.cs = Math.min(fitW / v.width, fitH / v.height) * pk.zoom;
+  const c = await render(page, 0, pk.cs, 0, 0, v.width, v.height), cv = $("#pkCanvas");
+  cv.width = c.width; cv.height = c.height; cv.getContext("2d").drawImage(c, 0, 0);
+  $("#pkPage").textContent = `${pk.p} of ${pk.j.pdf.numPages}`; pk.box = null; $("#pkSel").hidden = true; $("#pkRead").disabled = true;
+}
+function openPicker(j) {
+  pk.j = j; pk.p = (pages.find(e => e.fi === j.idx && !e.tables.length) || { page: 1 }).page; pk.zoom = 1;
+  $("#pkTitle").textContent = j.f.name; $("#pick").hidden = false; $("#pkMsg").textContent = "Drag a box around the whole table, including its headings."; drawPick();
+}
+$("#pkClose").onclick = () => { $("#pick").hidden = true; };
+$("#pkPrev").onclick = () => { if (pk.p > 1) { pk.p--; drawPick(); } };
+$("#pkNext").onclick = () => { if (pk.p < pk.j.pdf.numPages) { pk.p++; drawPick(); } };
+$("#pkZoom").onclick = () => { pk.zoom = pk.zoom >= 3 ? 1 : pk.zoom * 1.75; $("#pkZoom").textContent = pk.zoom >= 3 ? "Fit page" : "Zoom in"; drawPick(); };
+{
+  const cv = $("#pkCanvas"), sel = $("#pkSel"); let start = null;
+  const pos = e => { const r = cv.getBoundingClientRect(); return [Math.max(0, Math.min(cv.width, e.clientX - r.left)), Math.max(0, Math.min(cv.height, e.clientY - r.top))]; };
+  const paint = (a, b) => { const x = Math.min(a[0], b[0]), y = Math.min(a[1], b[1]), w = Math.abs(a[0] - b[0]), h = Math.abs(a[1] - b[1]); Object.assign(sel.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" }); sel.hidden = false; return { x, y, w, h }; };
+  cv.addEventListener("pointerdown", e => { start = pos(e); cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", e => { if (start) paint(start, pos(e)); });
+  cv.addEventListener("pointerup", e => { if (!start) return; const b = paint(start, pos(e)); start = null; if (b.w > 10 && b.h > 10) { pk.box = b; $("#pkRead").disabled = false; } });
+}
+$("#pkRead").onclick = async () => {
+  const j = pk.j, p = pk.p, b = pk.box; if (!b) return;
+  const btn = $("#pkRead"); btn.disabled = true; $("#pkMsg").textContent = "Reading the table…";
+  try {
+    const page = await j.pdf.getPage(p), B = { x: b.x / pk.cs, y: b.y / pk.cs, w: b.w / pk.cs, h: b.h / pk.cs };
+    const rot = await detectRotation(page, B, null), R = toRotated(page, rot, B);
+    const T = await doTable(page, rot, R, (f, t) => { $("#pkMsg").textContent = "Reading the table: " + t; }, true);
+    if (!T) { $("#pkMsg").textContent = "No table could be read in that box. Try a slightly bigger box around the whole table."; return; }
+    let entry = pages.find(e => e.fi === j.idx && e.page === p);
+    if (!entry) { entry = { fi: j.idx, file: j.f.name, page: p, tables: [], note: "" }; pages.push(entry); }
+    const v = page.getViewport({ scale: 1, rotation: 0 }), th = document.createElement("canvas"), sc = 400 / Math.max(v.width, v.height);
+    th.width = v.width * sc; th.height = v.height * sc; const tc = th.getContext("2d"); tc.drawImage($("#pkCanvas"), 0, 0, th.width, th.height);
+    tc.strokeStyle = "#1556c9"; tc.lineWidth = 3; tc.strokeRect(B.x * sc, B.y * sc, B.w * sc, B.h * sc);
+    Object.assign(T, { file: j.f.name, page: p, thumb: th, B, rot });
+    tables.push(T); entry.tables.push(T); entry.note = "";
+    entry.tables.sort((a, c) => Math.abs(a.B.y - c.B.y) > Math.min(a.B.h, c.B.h) * .5 ? a.B.y - c.B.y : a.B.x - c.B.x);
+    if (entry.blocks) {   // the table replaces any plain text that was read from the same area
+      const tr = entry.textRot ?? rot, bx = toRotated(page, tr, B), keep = entry.blocks.filter(k => k.type === "t" || k.y < bx.y - 2 || k.y > bx.y + bx.h);
+      keep.rot = entry.blocks.rot; keep.push({ type: "t", y: bx.y, T }); keep.sort((a, c) => a.y - c.y); entry.blocks = keep;
+    }
+    show(T); renderDl();
+    $("#pkMsg").textContent = `Added "${T.title}" (${T.rows.length} rows) to page ${p}. Draw another box, or close.`;
+  } catch (e) { console.error(e); $("#pkMsg").textContent = "That box couldn't be read. Try again with a box around the whole table."; }
+  finally { btn.disabled = !pk.box; }
+};
+/* ---------- install as an app, and work offline ---------- */
+let installEvt = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; $("#install").hidden = false; });
+$("#install").onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; $("#install").hidden = true; };
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+window.__test = { buildXlsx, buildDocx, tables, pages };
+}
+</script>
+</body>
+</html>

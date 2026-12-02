@@ -1,0 +1,28 @@
+{
+ "name": "PDF to Excel & Word - FS LabsCo",
+ "short_name": "PDF Tools",
+ "description": "Turn PDF drawings, schedules, scans and documents into Excel and Word.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#f5f3ff",
+ "theme_color": "#4b1fd1",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
